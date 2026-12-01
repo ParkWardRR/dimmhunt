@@ -17,6 +17,7 @@
 [![Needs root](https://img.shields.io/badge/privileges-root%20%2F%20dev%2Fmem-critical.svg)](#safety)
 [![Downtime: none](https://img.shields.io/badge/downtime-none-brightgreen.svg)](#how-it-can-test-ram-on-a-live-box)
 
+[![Downloads](https://img.shields.io/github/downloads/ParkWardRR/dimmhunt/total)](https://github.com/ParkWardRR/dimmhunt/releases)
 [![Code size](https://img.shields.io/github/languages/code-size/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt)
 [![Last commit](https://img.shields.io/github/last-commit/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/commits)
 [![Issues](https://img.shields.io/github/issues/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/issues)
@@ -80,6 +81,19 @@ bandwidth and the self-heating that a cached, parallel test generates.
   memory controller if you want the MCHBAR register decode. The bit-level
   analysis is platform-independent; only the channel-select interpretation is
   Intel-specific.
+
+## Install
+
+Grab the static binary from the
+[latest release](https://github.com/ParkWardRR/dimmhunt/releases/latest) — it is
+static-pie with no libc dependency, so it runs on any x86_64 Linux:
+
+```sh
+curl -fsSLO https://github.com/ParkWardRR/dimmhunt/releases/download/v0.1.0/dimmhunt-0.1.0-x86_64-unknown-linux-musl
+curl -fsSLO https://github.com/ParkWardRR/dimmhunt/releases/download/v0.1.0/SHA256SUMS
+sha256sum -c SHA256SUMS
+chmod +x dimmhunt-0.1.0-x86_64-unknown-linux-musl
+```
 
 ## Build
 

@@ -730,7 +730,7 @@ fn summarize(o: &Opts, fails: &BTreeMap<u64, Fail>, total: u64, truncated: bool)
         any_lost |= f.lost_ones;
         any_stuck |= f.stuck_ones;
         for b in 0..64 {
-            if f.xor >> b & 1 == 1 {
+            if (f.xor >> b) & 1 == 1 {
                 bit_hist[b] += 1;
                 lane_hist[b / 8] += 1;
             }
@@ -778,8 +778,8 @@ fn summarize(o: &Opts, fails: &BTreeMap<u64, Fail>, total: u64, truncated: bool)
     println!("always-0 addr bits: 0x{:016x}", constant_zeros);
     let mut s = String::new();
     for b in 0..40 {
-        let one = constant_ones >> b & 1 == 1;
-        let zero = constant_zeros >> b & 1 == 1;
+        let one = (constant_ones >> b) & 1 == 1;
+        let zero = (constant_zeros >> b) & 1 == 1;
         if one {
             let _ = write!(s, " a{}=1", b);
         } else if zero {
@@ -796,7 +796,11 @@ fn summarize(o: &Opts, fails: &BTreeMap<u64, Fail>, total: u64, truncated: bool)
         let mut zero = 0u64;
         let mut one = 0u64;
         for &a in fails.keys() {
-            if a >> b & 1 == 1 { one += 1 } else { zero += 1 }
+            if (a >> b) & 1 == 1 {
+                one += 1
+            } else {
+                zero += 1
+            }
         }
         let tot = (zero + one) as f64;
         println!(
@@ -816,7 +820,7 @@ fn summarize(o: &Opts, fails: &BTreeMap<u64, Fail>, total: u64, truncated: bool)
         let mut zero = 0u64;
         let mut one = 0u64;
         for &a in fails.keys() {
-            if (a >> 6 ^ a >> b) & 1 == 1 {
+            if ((a >> 6) ^ (a >> b)) & 1 == 1 {
                 one += 1
             } else {
                 zero += 1
@@ -824,7 +828,7 @@ fn summarize(o: &Opts, fails: &BTreeMap<u64, Fail>, total: u64, truncated: bool)
         }
         let tot = (zero + one) as f64;
         let pct0 = 100.0 * zero as f64 / tot;
-        if pct0 > 99.0 || pct0 < 1.0 {
+        if !(1.0..=99.0).contains(&pct0) {
             println!(
                 "  bit6^bit{:<2} : 0={:<8} 1={:<8}  ({:.1}% / {:.1}%)  <== clean split",
                 b,

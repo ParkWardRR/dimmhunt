@@ -10,9 +10,37 @@ Patches, bug reports and hardware reports are all welcome.
   `src/main.rs`. A patch that adds a crate needs to make a strong case.
 - **It must still compile with bare `rustc`**, not just Cargo:
   `rustc -O -C target-feature=+crt-static --edition 2024 -o dimmhunt src/main.rs`
-- `cargo fmt` and `cargo clippy --all-targets -- -D warnings` must be clean.
-- `cargo build --release && ./target/release/dimmhunt --self-test --movinv --threads 4`
-  must pass before you open a PR. CI runs this and more.
+- `cargo fmt` and `cargo clippy --all-targets -- -D warnings` must be clean, on
+  stable **and** on the declared MSRV — clippy's lints differ between them, and
+  CI checks both.
+- Both of these must pass before you open a PR; CI runs them and more:
+  ```sh
+  cargo build --release
+  ./target/release/dimmhunt --self-test --movinv --threads 4
+  ./target/release/dimmhunt --self-test --len 64M --movinv --threads 4 --inject-faults 91
+  ```
+  The second one is the one that matters: it synthesizes a fault with a known
+  shape and fails unless dimmhunt finds it *and* attributes it to the right
+  bit, lane and channel.
+
+## If you touch the inner loops
+
+Sweep bandwidth is not a nice-to-have in this program — it is the mechanism.
+Marginal cells fail because a cached, multi-threaded sweep is fast enough to
+heat them, so a change that costs 5% of bandwidth costs sensitivity. Anything
+added inside `test_solid`, `test_walk` or `test_movinv` needs a before-and-after
+measurement, interleaved on the same machine:
+
+```sh
+for r in 1 2 3 4; do
+  ./old --self-test --len 256M --movinv --threads 6 --passes 2 --quiet 2>&1 | grep aggregate
+  ./new --self-test --len 256M --movinv --threads 6 --passes 2 --quiet 2>&1 | grep aggregate
+done
+```
+
+This is not hypothetical: the first cut of the progress counter checked itself
+once per word and cost about 6%. Publishing progress between blocks instead put
+it back to parity.
 
 ## Reporting a fault dimmhunt got wrong
 

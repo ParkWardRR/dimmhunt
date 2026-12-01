@@ -51,6 +51,39 @@ jobs:
       - name: Self test (address-in-address + phase filter)
         run: ./target/release/dimmhunt --self-test --len 8M --walk --phase-bit 6 --phase-val 1
 
+      # The detector has to be shown to detect. --inject-faults synthesizes a
+      # fault with a known shape; the run passes only if dimmhunt finds it AND
+      # attributes it to the right bit, lane and channel.
+      - name: Detector finds and attributes an injected fault
+        run: |
+          out=$(./target/release/dimmhunt --self-test --len 64M --movinv --threads 4 \
+                  --inject-faults 91 --quiet 2>&1)
+          echo "$out" | tail -25
+          echo "$out" | grep -q "injected-fault self test PASSED"
+          # The summary must independently show the single-DQ, single-channel shape.
+          echo "$out" | grep -qE 'union of xor *: 0x0000000000000008'
+          echo "$out" | grep -qE 'wrote 0 read 1 *: 0x0000000000000000'
+          echo "$out" | grep -qE 'byte lane \(DQ\) *: byte0='
+          echo "$out" | grep -qE 'pinned addr bits *:.* a6=1'
+
+      - name: Injected faults are refused outside the self test
+        run: |
+          set +e
+          out=$(./target/release/dimmhunt --base 0x110000000 --len 1M --inject-faults 9 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          test $rc -eq 2
+          echo "$out" | grep -q "only applies to --self-test"
+
+      - name: TUI falls back cleanly when there is no terminal
+        run: |
+          out=$(./target/release/dimmhunt --self-test --len 8M --tui --quiet 2>&1 | tee /dev/stderr)
+          echo "$out" | grep -q "needs a terminal"
+          echo "$out" | grep -q "self test PASSED"
+          # No escape sequences may reach a redirected stream.
+          printf '%s' "$out" | grep -qP '\x1b' && { echo "escape codes leaked"; exit 1; } || true
+
       - name: Version and usage behave
         run: |
           ./target/release/dimmhunt --version

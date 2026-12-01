@@ -19,14 +19,16 @@
 [![Top language](https://img.shields.io/github/languages/top/ParkWardRR/dimmhunt?logo=rust&logoColor=white)](src/main.rs)
 [![Crates](https://img.shields.io/badge/crates-0-success?logo=rust&logoColor=white)](Cargo.toml)
 [![Build script: none](https://img.shields.io/badge/build%20script-none-success)](Cargo.toml)
-[![Source: 1 file](https://img.shields.io/badge/source-1%20file%2C%20~900%20lines-success)](src/main.rs)
+[![Source: 1 file](https://img.shields.io/badge/source-1%20file%2C%201.6k%20lines-success)](src/main.rs)
 [![Unsafe](https://img.shields.io/badge/unsafe-required%20by%20design-yellow)](#safety)
+[![TUI](https://img.shields.io/badge/TUI-no%20curses%2C%20no%20crate-success)](#watch-it-live)
+[![Self-verifying](https://img.shields.io/badge/detector-self--verifying-success)](#proving-the-detector-works)
 
 <!-- the binary -->
 [![Platform](https://img.shields.io/badge/platform-linux%20x86__64-informational?logo=linux&logoColor=white)](#requirements)
 [![Static binary](https://img.shields.io/badge/binary-static--pie-success)](#build)
 [![libc](https://img.shields.io/badge/libc-version%20agnostic-success)](#install)
-[![Binary size](https://img.shields.io/badge/binary-493%20KiB-success)](https://github.com/ParkWardRR/dimmhunt/releases/latest)
+[![Binary size](https://img.shields.io/badge/binary-525%20KiB-success)](https://github.com/ParkWardRR/dimmhunt/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/ParkWardRR/dimmhunt/total?logo=github)](https://github.com/ParkWardRR/dimmhunt/releases)
 
 <!-- what it asks of the machine -->
@@ -39,7 +41,7 @@
 <!-- repository -->
 [![Code size](https://img.shields.io/github/languages/code-size/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt)
 [![Last commit](https://img.shields.io/github/last-commit/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/commits/main)
-[![Commits since](https://img.shields.io/github/commits-since/ParkWardRR/dimmhunt/v0.1.0)](https://github.com/ParkWardRR/dimmhunt/compare/v0.1.0...main)
+[![Commits since](https://img.shields.io/github/commits-since/ParkWardRR/dimmhunt/v0.2.0)](https://github.com/ParkWardRR/dimmhunt/compare/v0.2.0...main)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/commits/main)
 [![Issues](https://img.shields.io/github/issues/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/issues)
 [![Pull requests](https://img.shields.io/github/issues-pr/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/pulls)
@@ -70,6 +72,22 @@ to name the channel, and so the slot, that the bad chip sits in.
 [**A full worked example**](docs/worked-example.md) walks through a real
 single-DQ fault: 91 bad cells, identified down to the slot and the module serial
 number, start to finish, on a machine that stayed up the whole time.
+
+<div align="center">
+
+<img src="docs/screenshot-tui.svg" alt="dimmhunt --tui: a progress panel, a fault map of the window with scattered red cells, and an attribution panel reading bit3, byte lane 0, address bit 6 = 1 on 100% of failures, with the verdict 'one DQ line on a single channel'" width="100%">
+
+<sub><code>dimmhunt --tui</code> mid-run. <b>Simulated:</b> this is a real capture of the
+real display, but the fault is a synthetic one from <code>--inject-faults</code>, not a
+failing machine — see <a href="#proving-the-detector-works">Proving the detector works</a>.</sub>
+
+</div>
+
+The display is the argument in one picture: the faults are scattered all over
+the window, so this is not a dead row or a dead rank — and yet **100% of them
+have address bit 6 set**, which on this platform means every last one is on a
+single memory channel. One bit, one byte lane, one channel: one DRAM device, on
+one stick.
 
 ## How it can test RAM on a live box
 
@@ -119,10 +137,10 @@ Grab the static binary from the
 static-pie with no libc dependency, so it runs on any x86_64 Linux:
 
 ```sh
-curl -fsSLO https://github.com/ParkWardRR/dimmhunt/releases/download/v0.1.0/dimmhunt-0.1.0-x86_64-unknown-linux-musl
-curl -fsSLO https://github.com/ParkWardRR/dimmhunt/releases/download/v0.1.0/SHA256SUMS
+curl -fsSLO https://github.com/ParkWardRR/dimmhunt/releases/download/v0.2.0/dimmhunt-0.2.0-x86_64-unknown-linux-musl
+curl -fsSLO https://github.com/ParkWardRR/dimmhunt/releases/download/v0.2.0/SHA256SUMS
 sha256sum -c SHA256SUMS
-chmod +x dimmhunt-0.1.0-x86_64-unknown-linux-musl
+chmod +x dimmhunt-0.2.0-x86_64-unknown-linux-musl
 ```
 
 ## Build
@@ -178,8 +196,48 @@ sudo ./dimmhunt --base 0x110000000 --len 512M --cached --movinv --threads 6 \
 Equal stress, one channel each, is the controlled experiment: *0 versus many* is
 an answer, where *fewer versus more* is not.
 
-Read the memory controller's address-decode registers, to confirm the channel
-geometry instead of assuming it:
+### Watch it live
+
+Add `--tui` to any run for the full-screen display in the screenshot above:
+
+```sh
+sudo ./dimmhunt --base 0x110000000 --len 512M --cached --movinv \
+                --threads 6 --passes 60 --tui
+```
+
+It shows progress across the whole run, a fault map of the window, and the
+attribution panel updating as faults come in — so a channel split that is going
+to be obvious at the end is obvious ten seconds in. The plain summary is still
+printed when the run ends, so `--tui` stays pipeable, and Ctrl-C stops the run
+and keeps the summary rather than throwing it away.
+
+It needs nothing but a terminal: no curses, no crate, and it falls back to the
+scrolling log when stdout and stderr are both redirected.
+
+### Proving the detector works
+
+A memory tester that silently finds nothing is indistinguishable from healthy
+RAM, which is an uncomfortable property for a tool whose central lesson is that
+*a clean run usually means the run was wrong*. So dimmhunt can manufacture the
+fault it hunts:
+
+```sh
+./dimmhunt --self-test --len 512M --movinv --threads 6 --inject-faults 91
+```
+
+No root, no fenced window, no `/dev/mem` — it runs over heap memory and
+synthesizes about 91 weak cells that behave exactly like the real fault: bit 3
+of byte lane 0, losing ones and never gaining them, every one of them on an
+address with bit 6 set. The run then **passes only if dimmhunt finds them and
+attributes them correctly**, so it is a check on the detector rather than on
+the machine's RAM. CI runs it on every push.
+
+`--inject-faults` is refused outside `--self-test`. Faking a fault is the last
+thing you want while diagnosing a real one.
+
+### Read the memory controller
+
+Confirm the channel geometry instead of assuming it:
 
 ```sh
 sudo setpci -s 00:00.0 0x48.L            # MCHBAR base, bit 0 is the enable
@@ -207,7 +265,11 @@ reasoning needs the hash mask applied first.
 | `--phase-bit N` `--phase-val V` | confine traffic to addresses whose bit N equals V |
 | `--max-record N` | cap on distinct failing addresses kept (default 400000) |
 | `--quiet` | summary only, no per-failure log |
+| `--tui` | full-screen live display; summary still printed on exit |
 | `--peek <phys>` `--peek-count N` | dump 32-bit MMIO registers (always uncached) |
+| `--self-test` | run the whole pipeline over heap memory — no root, no fenced window |
+| `--inject-faults N` | self-test only: synthesize a known single-DQ fault and check it is found |
+| `--version` | print the version and exit |
 
 ## Reading the summary
 

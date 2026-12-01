@@ -4,24 +4,54 @@
 
 **Find bad DRAM cells on a *running* machine — and work out which physical DIMM they live on, without opening the case.**
 
-[![CI](https://github.com/ParkWardRR/dimmhunt/actions/workflows/ci.yml/badge.svg)](https://github.com/ParkWardRR/dimmhunt/actions/workflows/ci.yml)
-[![License: Blue Oak 1.0.0](https://img.shields.io/badge/license-Blue%20Oak%201.0.0-blue.svg)](LICENSE.md)
-[![Release](https://img.shields.io/github/v/release/ParkWardRR/dimmhunt?display_name=tag&sort=semver)](https://github.com/ParkWardRR/dimmhunt/releases)
-[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-dea584.svg?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Edition 2024](https://img.shields.io/badge/edition-2024-dea584.svg)](https://doc.rust-lang.org/edition-guide/)
+<!-- status -->
+[![CI](https://github.com/ParkWardRR/dimmhunt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ParkWardRR/dimmhunt/actions/workflows/ci.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/ParkWardRR/dimmhunt/ci.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/ParkWardRR/dimmhunt/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ParkWardRR/dimmhunt?display_name=tag&sort=semver&logo=github)](https://github.com/ParkWardRR/dimmhunt/releases/latest)
+[![Release date](https://img.shields.io/github/release-date/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/releases)
+[![License](https://img.shields.io/github/license/ParkWardRR/dimmhunt)](LICENSE.md)
+[![Maintained](https://img.shields.io/badge/maintained-yes-brightgreen)](https://github.com/ParkWardRR/dimmhunt/commits/main)
 
-[![Platform: Linux x86_64](https://img.shields.io/badge/platform-linux%20x86__64-informational.svg?logo=linux&logoColor=white)](#requirements)
-[![Dependencies: zero](https://img.shields.io/badge/dependencies-0-success.svg)](Cargo.toml)
-[![Single file](https://img.shields.io/badge/source-1%20file-success.svg)](src/main.rs)
-[![Static binary](https://img.shields.io/badge/binary-static--pie-success.svg)](#build)
-[![Needs root](https://img.shields.io/badge/privileges-root%20%2F%20dev%2Fmem-critical.svg)](#safety)
-[![Downtime: none](https://img.shields.io/badge/downtime-none-brightgreen.svg)](#how-it-can-test-ram-on-a-live-box)
+<!-- language and toolchain -->
+[![Rust](https://img.shields.io/badge/rust-1.85%2B-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![MSRV](https://img.shields.io/badge/MSRV-1.85.0-dea584?logo=rust&logoColor=white)](Cargo.toml)
+[![Edition 2024](https://img.shields.io/badge/edition-2024-dea584)](https://doc.rust-lang.org/edition-guide/)
+[![Top language](https://img.shields.io/github/languages/top/ParkWardRR/dimmhunt?logo=rust&logoColor=white)](src/main.rs)
+[![Crates](https://img.shields.io/badge/crates-0-success?logo=rust&logoColor=white)](Cargo.toml)
+[![Build script: none](https://img.shields.io/badge/build%20script-none-success)](Cargo.toml)
+[![Source: 1 file](https://img.shields.io/badge/source-1%20file%2C%20~900%20lines-success)](src/main.rs)
+[![Unsafe](https://img.shields.io/badge/unsafe-required%20by%20design-yellow)](#safety)
 
-[![Downloads](https://img.shields.io/github/downloads/ParkWardRR/dimmhunt/total)](https://github.com/ParkWardRR/dimmhunt/releases)
+<!-- the binary -->
+[![Platform](https://img.shields.io/badge/platform-linux%20x86__64-informational?logo=linux&logoColor=white)](#requirements)
+[![Static binary](https://img.shields.io/badge/binary-static--pie-success)](#build)
+[![libc](https://img.shields.io/badge/libc-version%20agnostic-success)](#install)
+[![Binary size](https://img.shields.io/badge/binary-493%20KiB-success)](https://github.com/ParkWardRR/dimmhunt/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/ParkWardRR/dimmhunt/total?logo=github)](https://github.com/ParkWardRR/dimmhunt/releases)
+
+<!-- what it asks of the machine -->
+[![Needs root](https://img.shields.io/badge/privileges-root%20%2F%20dev%2Fmem-critical)](#safety)
+[![Downtime: none](https://img.shields.io/badge/downtime-none-brightgreen)](#how-it-can-test-ram-on-a-live-box)
+[![Reboot: not required](https://img.shields.io/badge/reboot-not%20required-brightgreen)](#how-it-can-test-ram-on-a-live-box)
+[![ECC: not required](https://img.shields.io/badge/ECC-not%20required-blue)](#caveats)
+[![Tested on](https://img.shields.io/badge/proven%20on-Coffee%20Lake%20Z390-informational)](docs/worked-example.md)
+
+<!-- repository -->
 [![Code size](https://img.shields.io/github/languages/code-size/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt)
-[![Last commit](https://img.shields.io/github/last-commit/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/commits)
+[![Last commit](https://img.shields.io/github/last-commit/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/commits/main)
+[![Commits since](https://img.shields.io/github/commits-since/ParkWardRR/dimmhunt/v0.1.0)](https://github.com/ParkWardRR/dimmhunt/compare/v0.1.0...main)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/commits/main)
 [![Issues](https://img.shields.io/github/issues/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/issues)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Pull requests](https://img.shields.io/github/issues-pr/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/pulls)
+[![Stars](https://img.shields.io/github/stars/ParkWardRR/dimmhunt?style=flat&logo=github)](https://github.com/ParkWardRR/dimmhunt/stargazers)
+[![Forks](https://img.shields.io/github/forks/ParkWardRR/dimmhunt?style=flat&logo=github)](https://github.com/ParkWardRR/dimmhunt/forks)
+
+<!-- conventions -->
+[![Blue Oak 1.0.0](https://img.shields.io/badge/license-Blue%20Oak%201.0.0-blue)](https://blueoakcouncil.org/license/1.0.0)
+[![SemVer](https://img.shields.io/badge/SemVer-2.0.0-blue)](https://semver.org/spec/v2.0.0.html)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/en/v1.0.0/)
+[![Keep a Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735)](CHANGELOG.md)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
 </div>
 

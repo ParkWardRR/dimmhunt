@@ -1,7 +1,9 @@
 # Changelog
 
-All notable changes to this project are documented here. Versioning follows
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html), and commit messages
+follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
 ## 0.1.0 — 2026-11-30
 

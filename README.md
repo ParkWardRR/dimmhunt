@@ -41,7 +41,7 @@
 <!-- repository -->
 [![Code size](https://img.shields.io/github/languages/code-size/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt)
 [![Last commit](https://img.shields.io/github/last-commit/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/commits/main)
-[![Commits since](https://img.shields.io/github/commits-since/ParkWardRR/dimmhunt/v0.2.0)](https://github.com/ParkWardRR/dimmhunt/compare/v0.2.0...main)
+[![Commits since](https://img.shields.io/github/commits-since/ParkWardRR/dimmhunt/latest)](https://github.com/ParkWardRR/dimmhunt/releases/latest)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/commits/main)
 [![Issues](https://img.shields.io/github/issues/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/issues)
 [![Pull requests](https://img.shields.io/github/issues-pr/ParkWardRR/dimmhunt)](https://github.com/ParkWardRR/dimmhunt/pulls)

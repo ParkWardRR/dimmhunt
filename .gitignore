@@ -1,0 +1,6 @@
+/target
+/dimmhunt
+*.o
+*.rlib
+*.log
+.DS_Store

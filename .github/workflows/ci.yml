@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build · ${{ matrix.toolchain }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: [stable, "1.85"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust ${{ matrix.toolchain }}
+        run: |
+          rustup toolchain install ${{ matrix.toolchain }} --profile minimal \
+            --component rustfmt,clippy
+          rustup default ${{ matrix.toolchain }}
+          rustc -V && cargo -V
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Build (release)
+        run: cargo build --release --locked
+
+      # Everything below runs without root and without a fenced window, so it
+      # works on a stock GitHub runner. --self-test drives the real pattern,
+      # moving-inversion, threading and summary code paths against heap memory.
+      - name: Self test (single thread)
+        run: ./target/release/dimmhunt --self-test --len 8M --passes 1
+
+      - name: Self test (threaded, moving inversions)
+        run: ./target/release/dimmhunt --self-test --len 32M --movinv --threads 4 --passes 2 --quiet
+
+      - name: Self test (address-in-address + phase filter)
+        run: ./target/release/dimmhunt --self-test --len 8M --walk --phase-bit 6 --phase-val 1
+
+      - name: Version and usage behave
+        run: |
+          ./target/release/dimmhunt --version
+          # --help must exit 2 (usage), not 0, and not hang.
+          if ./target/release/dimmhunt --help; then
+            echo "expected non-zero exit from --help"; exit 1
+          fi
+
+      - name: Refuses unfenced memory instead of corrupting it
+        run: |
+          # Not root, so /dev/mem cannot be opened: must fail cleanly, not panic.
+          set +e
+          out=$(./target/release/dimmhunt --base 0x100000 --len 1M 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          test $rc -ne 0
+          echo "$out" | grep -qi "dev/mem"
+
+      - name: Static build with bare rustc (no Cargo)
+        run: |
+          rustc -O -C target-feature=+crt-static --edition 2024 \
+            -o dimmhunt-static src/main.rs
+          file dimmhunt-static
+          ./dimmhunt-static --self-test --len 4M --quiet
+
+      - name: Upload binary
+        if: matrix.toolchain == 'stable'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dimmhunt-x86_64-linux
+          path: target/release/dimmhunt
+          if-no-files-found: error

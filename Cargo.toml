@@ -1,0 +1,29 @@
+[package]
+name = "dimmhunt"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "BlueOak-1.0.0"
+description = "Find bad DRAM cells in a fenced window of physical memory on a running Linux machine, and attribute them to a physical DIMM."
+repository = "https://github.com/ParkWardRR/dimmhunt"
+readme = "README.md"
+keywords = ["memtest", "dram", "ecc", "hardware", "diagnostics"]
+categories = ["command-line-utilities", "hardware-support"]
+exclude = ["examples/*", "docs/*"]
+
+# No dependencies, on purpose. The whole tool is one file of std-only Rust with
+# two raw mmap/munmap externs, so it builds anywhere rustc runs and can be
+# audited in a single sitting -- which matters for something that writes to
+# /dev/mem as root.
+[dependencies]
+
+[[bin]]
+name = "dimmhunt"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
